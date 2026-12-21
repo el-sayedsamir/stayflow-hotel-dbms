@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayFlow — Hotel DBMS Web App</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DB</div>
+      <div>
+        <h1>StayFlow HMS</h1>
+        <span class="subtitle">SQL Server · FastAPI · ACID &amp; Concurrency</span>
+      </div>
+    </div>
+    <div id="db-status" class="status-pill">Checking SQL Server...</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="bookings">Bookings &amp; Billing</button>
+    <button class="tab" data-tab="rooms">Rooms &amp; Guests</button>
+    <button class="tab tab-lab" data-tab="lab">DBMS Concurrency Lab</button>
+  </nav>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="panel active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Booking Status Distribution</h3>
+          <div id="chart-status" class="bar-chart"></div>
+        </div>
+        <div class="card">
+          <h3>Occupancy by Room Type</h3>
+          <div id="chart-occupancy" class="bar-chart"></div>
+        </div>
+        <div class="card">
+          <h3>Revenue by Payment Method</h3>
+          <div id="chart-revenue" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Audit Log (Triggers &amp; Concurrency Events)</h2>
+          <button class="btn btn-sm" onclick="loadDashboard()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Event</th>
+                <th>Table</th>
+                <th>Record</th>
+                <th>Details</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-logs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOOKINGS & BILLING -->
+    <section id="tab-bookings" class="panel">
+      <div class="card">
+        <h2>New Booking <span class="tag">SERIALIZABLE + Deadlock Retry</span></h2>
+        <form id="booking-form" class="form-grid">
+          <label>
+            Guest
+            <select id="bk-guest" required></select>
+          </label>
+          <label>
+            Check-In Date
+            <input type="date" id="bk-checkin" required />
+          </label>
+          <label>
+            Check-Out Date
+            <input type="date" id="bk-checkout" required />
+          </label>
+          <div class="form-action-inline">
+            <button type="button" class="btn btn-secondary" onclick="findAvailableRooms()">
+              Find Available Rooms
+            </button>
+          </div>
+          <label class="span-2">
+            Available Room
+            <select id="bk-room" required>
+              <option value="">-- Select dates &amp; click Find Available Rooms --</option>
+            </select>
+          </label>
+          <label>
+            Initial Payment (EGP)
+            <input type="number" id="bk-payment" min="0" step="50" value="0" />
+          </label>
+          <label>
+            Payment Method
+            <select id="bk-method">
+              <option value="Card">Card</option>
+              <option value="Cash">Cash</option>
+              <option value="BankTransfer">BankTransfer</option>
+              <option value="Wallet">Wallet</option>
+            </select>
+          </label>
+          <div class="span-2">
+            <button type="submit" class="btn btn-primary">Create Atomic Booking</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header wrap-header">
+          <h2>All Bookings (vw_BookingSummary)</h2>
+          <div class="filter-bar">
+            <input type="text" id="bk-search" placeholder="Search guest, room, or #ID..." oninput="loadBookings()" />
+            <select id="bk-status-filter" onchange="loadBookings()">
+              <option value="ALL">All Statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="CheckedIn">CheckedIn</option>
+              <option value="CheckedOut">CheckedOut</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button class="btn btn-sm" onclick="loadBookings()">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Guest</th>
+                <th>Room</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th>Grand Total</th>
+                <th>Paid / Due</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Add Service to Booking (M:N)</h3>
+          <form id="service-form" class="form-grid">
+            <label>
+              Booking ID
+              <input type="number" id="svc-booking-id" min="1" required />
+            </label>
+            <label>
+              Service
+              <select id="svc-id" required></select>
+            </label>
+            <label>
+              Quantity
+              <input type="number" id="svc-qty" min="1" value="1" required />
+            </label>
+            <div class="form-action-inline">
+              <button type="submit" class="btn btn-primary">Add Service</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Record Payment <span class="tag">sp_RecordPayment</span></h3>
+          <form id="payment-form" class="form-grid">
+            <label>
+              Booking ID
+              <input type="number" id="pay-booking-id" min="1" required />
+            </label>
+            <label>
+              Amount (EGP)
+              <input type="number" id="pay-amount" min="1" step="50" required />
+            </label>
+            <label>
+              Method
+              <select id="pay-method">
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="BankTransfer">BankTransfer</option>
+                <option value="Wallet">Wallet</option>
+              </select>
+            </label>
+            <div class="form-action-inline">
+              <button type="submit" class="btn btn-primary">Record Payment</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROOMS & GUESTS -->
+    <section id="tab-rooms" class="panel">
+      <div class="card">
+        <div class="card-header wrap-header">
+          <h2>Room Inventory (vw_RoomCatalog)</h2>
+          <div class="filter-bar">
+            <button class="btn btn-sm active-filter" data-room-filter="" onclick="filterRooms(this, '')">All</button>
+            <button class="btn btn-sm" data-room-filter="Available" onclick="filterRooms(this, 'Available')">Available</button>
+            <button class="btn btn-sm" data-room-filter="Occupied" onclick="filterRooms(this, 'Occupied')">Occupied</button>
+            <button class="btn btn-sm" data-room-filter="Maintenance" onclick="filterRooms(this, 'Maintenance')">Maintenance</button>
+          </div>
+        </div>
+        <div class="rooms-grid" id="rooms-grid"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 id="guest-form-title">Register New Guest</h3>
+          <form id="guest-form" class="form-grid">
+            <input type="hidden" id="g-edit-id" value="" />
+            <label class="span-2">
+              Full Name
+              <input type="text" id="g-name" required placeholder="e.g., Karim Adel" />
+            </label>
+            <label>
+              National ID / Passport
+              <input type="text" id="g-nid" required placeholder="Unique ID" />
+            </label>
+            <label>
+              Phone
+              <input type="text" id="g-phone" required placeholder="010..." />
+            </label>
+            <label>
+              Email (optional)
+              <input type="email" id="g-email" placeholder="guest@example.com" />
+            </label>
+            <label>
+              Nationality
+              <input type="text" id="g-nat" value="Egyptian" required />
+            </label>
+            <div class="span-2 btn-row" style="margin:0">
+              <button type="submit" class="btn btn-primary" id="guest-submit-btn">Add Guest</button>
+              <button type="button" class="btn btn-sm hidden" id="guest-cancel-edit" onclick="resetGuestForm()">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header wrap-header">
+            <h3>Registered Guests</h3>
+            <input type="text" id="g-search" placeholder="Search name or National ID..." oninput="loadGuestsTable()" class="search-input" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>National ID</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="guests-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DBMS CONCURRENCY LAB -->
+    <section id="tab-lab" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>1. Isolation Levels Demo</h2>
+          <p class="muted">
+            <strong>Writer</strong> updates RoomType #1 price to <code>9999 EGP</code> inside an open transaction,
+            waits 2.5s, then executes <code>ROLLBACK</code>. <strong>Reader</strong> queries concurrently under your chosen isolation level.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="runIsolation('dirty_read')">
+              Run READ UNCOMMITTED (Dirty Read)
+            </button>
+            <button class="btn btn-success" onclick="runIsolation('safe_read')">
+              Run READ COMMITTED (Safe Read)
+            </button>
+          </div>
+          <div id="iso-result" class="lab-output muted">Click a button above to run the live SQL Server test...</div>
+        </div>
+
+        <div class="card">
+          <h2>2. Deadlock Simulation &amp; Auto-Retry (Error 1205)</h2>
+          <p class="muted">
+            Launches 2 concurrent SQL Server sessions locking <strong>Room 101 &harr; Room 102</strong> in opposite order.
+            The victim hits <strong>Error 1205</strong>, rolls back cleanly, logs to <code>AuditLog</code>, and retries automatically until committed.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-warning" onclick="runDeadlock()">
+              Simulate Deadlock + Auto-Retry
+            </button>
+          </div>
+          <div id="dl-result" class="lab-output muted">Click the button above to trigger a controlled SQL Server deadlock...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Audit Log Verification (Updates Live After Every Test)</h2>
+          <button class="btn btn-sm" onclick="loadLabLogs()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Event Type</th>
+                <th>Table</th>
+                <th>Details</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="lab-logs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Details Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3 id="modal-title" style="margin:0">Details</h3>
+        <button class="btn btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment & local secrets
+.env
+
+# SQL Server backup files
+*.bak
+*.mdf
+*.ldf
+
+# OS & IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
