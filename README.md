@@ -19,12 +19,12 @@
 </p>
 
 <p>
-  <a href="#application-preview">Preview</a> ·
-  <a href="#database-design--erd-3nf">ERD &amp; Schema</a> ·
-  <a href="#sql-server-objects-6-views--3-triggers--6-procedures">SQL Objects</a> ·
-  <a href="#api-endpoints-reference">API Reference</a> ·
-  <a href="#setup--running-locally">Setup</a> ·
-  <a href="#testing--validation-report">Testing</a>
+  <a href="#application-preview"><img src="https://img.shields.io/badge/Preview-1E293B?style=flat-square" alt="Preview" /></a>
+  <a href="#database-design--erd-3nf"><img src="https://img.shields.io/badge/ERD_%26_Schema-1E293B?style=flat-square" alt="ERD & Schema" /></a>
+  <a href="#sql-server-objects-6-views--3-triggers--6-procedures"><img src="https://img.shields.io/badge/SQL_Objects-1E293B?style=flat-square" alt="SQL Objects" /></a>
+  <a href="#api-endpoints-reference"><img src="https://img.shields.io/badge/API_Reference-1E293B?style=flat-square" alt="API Reference" /></a>
+  <a href="#setup--running-locally"><img src="https://img.shields.io/badge/Setup-1E293B?style=flat-square" alt="Setup" /></a>
+  <a href="#testing--validation-report"><img src="https://img.shields.io/badge/Testing-1E293B?style=flat-square" alt="Testing" /></a>
 </p>
 
 </div>
