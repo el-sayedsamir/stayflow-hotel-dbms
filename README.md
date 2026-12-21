@@ -1,21 +1,30 @@
 <div align="center">
 
 # StayFlow HMS
-### Hotel Management & Booking System (SQL Server · FastAPI · Concurrency Lab)
+### Hotel Management & Booking System — Microsoft SQL Server · FastAPI · Concurrency Lab
 
 <p>
   <img src="https://img.shields.io/badge/Microsoft_SQL_Server-T--SQL-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" />
-  <img src="https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Schema-3NF_8_Tables-2563EB?style=for-the-badge" alt="3NF Schema" />
-  <img src="https://img.shields.io/badge/ACID-Isolation_%26_Deadlock_Lab-D97706?style=for-the-badge" alt="Concurrency Lab" />
+  <img src="https://img.shields.io/badge/FastAPI-Python_3-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Database-3NF_8_Tables-2563EB?style=for-the-badge" alt="3NF Database" />
+  <img src="https://img.shields.io/badge/Concurrency-Isolation_%26_Error_1205-D97706?style=for-the-badge" alt="Concurrency Lab" />
 </p>
 
 <p>
   A full-stack Hotel Management and Booking Web Application built on <strong>Microsoft SQL Server (T-SQL)</strong>,
   <strong>Python FastAPI (<code>pyodbc</code>)</strong>, and <strong>Vanilla HTML/CSS/JS</strong>.<br />
-  Focused on real <strong>DBMS engineering</strong>: 3NF relational design, DB-level constraints, views, triggers,
-  stored procedures, ACID transactions, isolation levels, live deadlock recovery (<code>Error 1205</code>),
+  Engineered to demonstrate production-grade <strong>DBMS concepts</strong>: 3NF relational modeling, DB-level constraints,
+  views, triggers, stored procedures, ACID transactions, isolation levels, live deadlock recovery (<code>Error 1205</code>),
   audit logging, and backup/restore verification.
+</p>
+
+<p>
+  <a href="#application-preview">Preview</a> ·
+  <a href="#database-design--erd-3nf">ERD &amp; Schema</a> ·
+  <a href="#sql-server-objects-6-views--3-triggers--6-procedures">SQL Objects</a> ·
+  <a href="#api-endpoints-reference">API Reference</a> ·
+  <a href="#setup--running-locally">Setup</a> ·
+  <a href="#testing--validation-report">Testing</a>
 </p>
 
 </div>
@@ -24,38 +33,41 @@
 
 ## Application Preview
 
-### Dashboard & Live SQL Charts
-<p align="center">
-  <img src="screenshots/01_dashboard.png" alt="Dashboard and Live SQL Charts" width="92%" />
-</p>
-
-### Bookings, Billing & Payment History
-<p align="center">
-  <img src="screenshots/02_bookings.png" alt="Bookings and Payment History" width="92%" />
-</p>
-
-### DBMS Concurrency Lab (Isolation Levels & Deadlock Error 1205 Auto-Retry)
-<p align="center">
-  <img src="screenshots/03_concurrency_lab.png" alt="DBMS Concurrency Lab" width="92%" />
-</p>
-
-### SQL Server Backup & Verification (SSMS)
-<p align="center">
-  <img src="screenshots/04_ssms_backup.png" alt="SQL Server Backup Verification" width="82%" />
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Dashboard &amp; Live SQL Charts</strong><br /><br />
+      <img src="screenshots/01_dashboard.jpeg" alt="Dashboard and Live SQL Charts" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Bookings, Billing &amp; Payment History</strong><br /><br />
+      <img src="screenshots/02_bookings.jpeg" alt="Bookings and Payment History" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>DBMS Concurrency Lab (Isolation &amp; Error 1205)</strong><br /><br />
+      <img src="screenshots/03_concurrency_lab.jpeg" alt="DBMS Concurrency Lab" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>SQL Server Backup &amp; Verification (SSMS)</strong><br /><br />
+      <img src="screenshots/04_ssms_backup.jpeg" alt="SQL Server Backup Verification" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Database Design — Entity-Relationship Diagram (3NF)
+## Database Design — ERD (3NF)
 
 Actual **SQL Server Management Studio (SSMS)** Database Diagram for the 8 tables in `HotelDBMS`:
 
 <p align="center">
-  <img src="screenshots/05_erd_ssms.png" alt="SQL Server 3NF Database Diagram" width="92%" />
+  <img src="screenshots/05_erd_ssms.png" alt="SQL Server 3NF Database Diagram" width="78%" />
 </p>
 
 <details>
-<summary><strong>View Interactive Mermaid ERD (Columns, Keys & Constraints)</strong></summary>
+<summary><strong>Expand Interactive Mermaid ERD (Columns, Keys &amp; Constraints)</strong></summary>
 
 ```mermaid
 erDiagram
@@ -139,16 +151,10 @@ erDiagram
 
 </details>
 
----
-
-## Key Features
-- **3NF Relational Database (8 Tables)**: Clean separation of `RoomTypes`, `Rooms`, `Guests`, `Bookings`, `Payments`, `Services`, `BookingServices` (M:N bridge), and `AuditLog`.
-- **Database-Enforced Business Rules**: Double-booking prevention under `SERIALIZABLE` locks, DB-level payment validation against remaining balance (`sp_RecordPayment`), unique `national_id`, filtered unique `email` index, and foreign key protection for historical records.
-- **Automated Audit Trail**: Triggers automatically sync room status (`Available` / `Occupied`) and record lifecycle events (`BOOKING_CREATED`, `BOOKING_CHECKED_IN`, `BOOKING_CHECKED_OUT`, `BOOKING_CANCELLED`, `PAYMENT_RECORDED`, `GUEST_REGISTERED`, `DEADLOCK_DETECTED`).
-- **Live DBMS Concurrency Lab**: Runs two concurrent SQL Server connections directly from the UI:
-  - **Isolation Levels Demo**: Compares `READ UNCOMMITTED` (Dirty Read of a rolled-back `9999 EGP` update) vs. `READ COMMITTED` (blocks safely until `ROLLBACK`).
-  - **Deadlock Simulation & Auto-Retry**: Triggers an opposite-order lock cycle (`Room 101 <-> Room 102`), catches **SQL Server Error 1205**, rolls back, logs to `AuditLog`, and recovers cleanly via bounded retry logic.
-- **Zero-CDN Offline Frontend**: Responsive UI with live SQL-backed bar charts, search/status filters, guest/room editing, and booking detail modals.
+### Key Schema & Integrity Decisions
+- **3NF Normalization**: Pricing and occupancy live in `RoomTypes` instead of repeating in `Rooms`. Extra hotel services use the `BookingServices` junction table (`M:N`) with `unit_price_at_time` to preserve historical invoice accuracy even if service prices change later.
+- **Database-Level Protection**: Foreign keys avoid `ON DELETE CASCADE` to protect rooms and guests tied to historical bookings. A filtered unique index (`UX_Guests_Email`) enforces unique non-null emails while allowing multiple `NULL` values.
+- **Query-Driven Indexing**: Non-clustered indexes on `(room_id, check_in_date, check_out_date) INCLUDE (status)`, `Bookings(guest_id)`, `Payments(booking_id)`, and `Rooms(status, type_id)`.
 
 ---
 
@@ -156,21 +162,38 @@ erDiagram
 
 | Type | Object Name | Purpose |
 | :--- | :--- | :--- |
-| **View** | `vw_DashboardKPIs` | Occupancy rate, room status counts, active bookings, collected revenue |
+| **View** | `vw_DashboardKPIs` | Occupancy rate, room status counts, active bookings, and collected revenue |
 | **View** | `vw_RoomCatalog` | Room inventory joined with room type pricing and capacity |
 | **View** | `vw_BookingSummary` | Complete booking financials (`room_total`, `services_total`, `grand_total`, `paid_amount`, `balance_due`) |
 | **View** | `vw_BookingStatusDistribution` | Booking counts and totals grouped by status |
 | **View** | `vw_OccupancyByRoomType` | Occupied vs. total rooms per room type |
 | **View** | `vw_RevenueByMethod` | Collected revenue grouped by payment method |
-| **Trigger** | `trg_Bookings_AfterUpdate` | Syncs `Rooms.status` and logs `BOOKING_CHECKED_IN`, `BOOKING_CHECKED_OUT`, `BOOKING_CANCELLED` |
+| **Trigger** | `trg_Bookings_AfterUpdate` | Syncs `Rooms.status` and logs `BOOKING_CHECKED_IN`, `BOOKING_CHECKED_OUT`, and `BOOKING_CANCELLED` |
 | **Trigger** | `trg_BookingServices_AfterInsert` | Logs `SERVICE_ADDED` entries to `AuditLog` |
 | **Trigger** | `trg_Guests_AfterInsert` | Logs `GUEST_REGISTERED` entries to `AuditLog` |
 | **Procedure** | `sp_GetAvailableRooms` | Returns non-maintenance rooms with zero date overlaps |
-| **Procedure** | `sp_CreateBooking` | Atomic booking under `SERIALIZABLE` isolation with `UPDLOCK, HOLDLOCK` and Error `1205` retry |
-| **Procedure** | `sp_UpdateBookingStatus` | Transactional booking status transition |
-| **Procedure** | `sp_AddBookingService` | Adds extra service with price snapshot (`unit_price_at_time`) |
+| **Procedure** | `sp_CreateBooking` | Atomic booking under `SERIALIZABLE` isolation (`UPDLOCK, HOLDLOCK`) with Error `1205` retry |
+| **Procedure** | `sp_UpdateBookingStatus` | Transactional booking lifecycle status update |
+| **Procedure** | `sp_AddBookingService` | Adds extra service with price snapshot inside a transaction |
 | **Procedure** | `sp_RecordPayment` | `SERIALIZABLE` payment validation against `balance_due` + `PAYMENT_RECORDED` audit entry |
-| **Procedure** | `sp_DeadlockWorker` | Opposite-order lock worker demonstrating Error `1205` detection, rollback, and auto-retry |
+| **Procedure** | `sp_DeadlockWorker` | Opposite-order lock worker demonstrating Error `1205` detection, rollback, and safe auto-retry |
+
+---
+
+## API Endpoints Reference
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Verifies live SQL Server connection (`@@SERVERNAME`, `DB_NAME()`) |
+| `GET` | `/api/dashboard` | Returns KPIs, 3 analytics views, and recent `AuditLog` events |
+| `GET` / `PUT` | `/api/rooms`, `/api/rooms/{id}` | Lists/filters room inventory and updates floor/status |
+| `GET` | `/api/rooms/available` | Calls `sp_GetAvailableRooms` for a selected date range |
+| `GET` / `POST` / `PUT` | `/api/guests`, `/api/guests/{id}` | Searches, registers, updates guests, and loads booking history |
+| `GET` / `POST` | `/api/bookings` | Lists/filters bookings and creates atomic bookings via `sp_CreateBooking` |
+| `GET` / `PATCH` | `/api/bookings/{id}/details`, `/status` | Fetches full payment/service history and updates status via `sp_UpdateBookingStatus` |
+| `POST` | `/api/bookings/{id}/services`, `/payments` | Adds services (`sp_AddBookingService`) and validates payments (`sp_RecordPayment`) |
+| `POST` | `/api/lab/isolation-demo` | Live 2-session `READ UNCOMMITTED` vs. `READ COMMITTED` experiment |
+| `POST` | `/api/lab/deadlock-demo` | Live 2-session opposite-order Deadlock (`Error 1205`) + auto-retry demo |
 
 ---
 
@@ -189,32 +212,38 @@ stayflow-hotel-dbms/
 │   ├── 03_audit_payments_deadlock_retry.sql # Enhanced AuditLog, sp_RecordPayment, Analytics Views, Retry
 │   └── 04_backup_restore.sql                # Full Backup, RESTORE VERIFYONLY, and Restore scripts
 ├── static/
-│   ├── index.html                           # Web App UI
-│   ├── styles.css                           # Styling & offline charts
+│   ├── index.html                           # Offline-ready Web App UI
+│   ├── styles.css                           # Responsive layout & CSS bar charts
 │   └── app.js                               # API client, filters, modals, Concurrency Lab UI
-└── screenshots/                             # App, ERD & SSMS verification screenshots
+└── screenshots/                             # App previews, SSMS Backup & 3NF ERD diagram
 ```
 
 ---
 
 ## Setup & Running Locally
 
-1. **Initialize SQL Server Database**: Run the scripts in `sql/` in order using SSMS:
+### Prerequisites
+- Microsoft SQL Server (2019/2022+) & SQL Server Management Studio (SSMS)
+- ODBC Driver 17 or 18 for SQL Server
+- Python 3.10+
+
+### Quick Start
+1. **Deploy the Database**: Open SSMS and execute the scripts in `sql/` in order:
    - `sql/01_schema_and_seed.sql`
    - `sql/02_views_triggers_procedures.sql`
    - `sql/03_audit_payments_deadlock_retry.sql`
-2. **Configure Server Name**: If your SQL Server instance differs from `localhost`, update `SERVER` in `db.py` (or set `SQL_SERVER_HOST`).
-3. **Install Dependencies & Run**:
+2. **Configure Server Name**: If your SQL Server instance is not `localhost`, update `SERVER` in `db.py` (or set `SQL_SERVER_HOST`).
+3. **Install Dependencies & Start FastAPI**:
    ```powershell
    pip install -r requirements.txt
    uvicorn main:app --reload
    ```
-4. Open `http://127.0.0.1:8000` (Swagger API docs at `http://127.0.0.1:8000/docs`).
+4. Open `http://127.0.0.1:8000` (interactive Swagger docs at `http://127.0.0.1:8000/docs`).
 
 ---
 
 ## Backup & Restore
-Scripts are included in `sql/04_backup_restore.sql`:
+Full scripts are located in `sql/04_backup_restore.sql`:
 ```sql
 BACKUP DATABASE HotelDBMS
 TO DISK = N'D:\HotelDBMS.bak'
@@ -241,3 +270,41 @@ GO
 | 8 | Isolation Level Demo | Dirty Read (`9999`) vs. Safe Read (`1200`) | Both confirmed live after writer `ROLLBACK` | Pass |
 | 9 | Deadlock Simulation & Retry | Victim hits Error `1205`, logs, retries & commits | Recovered cleanly on Attempt 2 | Pass |
 | 10 | Backup & Restore verification | `.bak` created and verified valid | 754 pages backed up in 0.051s; verified valid | Pass |
+
+---
+
+## Engineering Takeaways
+- **Direct SQL (`pyodbc`) over ORM**: Keeps transaction boundaries, lock hints (`UPDLOCK, HOLDLOCK`), and isolation levels explicit and auditable.
+- **Database-First Integrity**: Critical rules (double-booking prevention, payment balance validation, audit trails) live inside SQL Server so no client or script can bypass them.
+- **Audit Accuracy on Rollback**: Normal audit entries run inside the main transaction (rolling back on failure), while `DEADLOCK_DETECTED` logs execute after `ROLLBACK` so incident records survive.
+
+## Roadmap / Future Enhancements
+- Role-based authentication (`Admin` / `Receptionist`) using JWT.
+- Automated `pytest` integration test suite for concurrency and edge cases.
+- Docker Compose setup bundling SQL Server Linux + FastAPI.
+- Printable PDF invoice generation for guest checkout.
+
+---
+
+## Author
+
+<div align="center">
+
+**El-Sayed Samir Farag**  
+Data Engineering & Machine Learning Enthusiast
+
+<p>
+  <a href="https://github.com/el-sayedsamir">
+    <img src="https://img.shields.io/badge/GitHub-el--sayedsamir-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+  <a href="https://www.linkedin.com/in/elsayedfarag">
+    <img src="https://img.shields.io/badge/LinkedIn-El--Sayed_Farag-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+  </a>
+  <a href="mailto:abohissenelsayed737@gmail.com">
+    <img src="https://img.shields.io/badge/Email-Contact_Me-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+  </a>
+</p>
+
+<sub>Released under the MIT License.</sub>
+
+</div>
