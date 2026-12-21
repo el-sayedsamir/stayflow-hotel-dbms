@@ -1,62 +1,61 @@
-# StayFlow HMS — Hotel Management & Booking System
+<div align="center">
 
-[https://img.shields.io/badge/Microsoft%20SQL%20Server-T--SQL-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white]
-[https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white]
-[https://img.shields.io/badge/Schema-3NF%20(8%20Tables]-2563EB?style=for-the-badge)
-[https://img.shields.io/badge/ACID-Isolation%20%26%20Deadlock%20Lab-D97706?style=for-the-badge]
+# StayFlow HMS
+### Hotel Management & Booking System (SQL Server · FastAPI · Concurrency Lab)
 
-A full-stack Hotel Management and Booking Web Application built on **Microsoft SQL Server (T-SQL)**, **Python FastAPI (`pyodbc`)**, and **Vanilla HTML/CSS/JS**.  
-Designed as a practical showcase of core **Database Management System (DBMS)** engineering: 3NF relational modeling, DB-level business rules, views, triggers, stored procedures, ACID transactions, isolation levels, live deadlock recovery (`Error 1205`), audit logging, and backup/restore verification.
+<p>
+  <img src="https://img.shields.io/badge/Microsoft_SQL_Server-T--SQL-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Schema-3NF_8_Tables-2563EB?style=for-the-badge" alt="3NF Schema" />
+  <img src="https://img.shields.io/badge/ACID-Isolation_%26_Deadlock_Lab-D97706?style=for-the-badge" alt="Concurrency Lab" />
+</p>
+
+<p>
+  A full-stack Hotel Management and Booking Web Application built on <strong>Microsoft SQL Server (T-SQL)</strong>,
+  <strong>Python FastAPI (<code>pyodbc</code>)</strong>, and <strong>Vanilla HTML/CSS/JS</strong>.<br />
+  Focused on real <strong>DBMS engineering</strong>: 3NF relational design, DB-level constraints, views, triggers,
+  stored procedures, ACID transactions, isolation levels, live deadlock recovery (<code>Error 1205</code>),
+  audit logging, and backup/restore verification.
+</p>
+
+</div>
 
 ---
 
 ## Application Preview
 
-| Dashboard & Live SQL Charts | Bookings, Billing & Payment History |
-| :---: | :---: |
-| [screenshots/01_dashboard.png] | [screenshots/02_bookings.png] |
+### Dashboard & Live SQL Charts
+<p align="center">
+  <img src="screenshots/01_dashboard.png" alt="Dashboard and Live SQL Charts" width="92%" />
+</p>
 
-| DBMS Concurrency Lab (Isolation & Error 1205) | SQL Server Backup & Verification (SSMS) |
-| :---: | :---: |
-| [screenshots/03_concurrency_lab.png] | [screenshots/04_ssms_backup.png] |
+### Bookings, Billing & Payment History
+<p align="center">
+  <img src="screenshots/02_bookings.png" alt="Bookings and Payment History" width="92%" />
+</p>
 
----
+### DBMS Concurrency Lab (Isolation Levels & Deadlock Error 1205 Auto-Retry)
+<p align="center">
+  <img src="screenshots/03_concurrency_lab.png" alt="DBMS Concurrency Lab" width="92%" />
+</p>
 
-## Key Features
-- **3NF Relational Database (8 Tables)**: Clean separation of `RoomTypes`, `Rooms`, `Guests`, `Bookings`, `Payments`, `Services`, `BookingServices` (M:N bridge), and `AuditLog`.
-- **Database-Enforced Business Rules**: Double-booking prevention under `SERIALIZABLE` locks, DB-level payment validation against remaining balance (`sp_RecordPayment`), unique `national_id`, filtered unique `email` index, and foreign key protection for historical records.
-- **Automated Audit Trail**: Triggers automatically sync room status (`Available` / `Occupied`) and record lifecycle events (`BOOKING_CREATED`, `BOOKING_CHECKED_IN`, `BOOKING_CHECKED_OUT`, `BOOKING_CANCELLED`, `PAYMENT_RECORDED`, `GUEST_REGISTERED`, `DEADLOCK_DETECTED`).
-- **Live DBMS Concurrency Lab**: Built directly into the web app to run two concurrent SQL Server sessions live:
-  - **Isolation Levels Demo**: Compares `READ UNCOMMITTED` (Dirty Read of a rolled-back `9999 EGP` update) vs. `READ COMMITTED` (blocks safely until `ROLLBACK`).
-  - **Deadlock Simulation & Auto-Retry**: Triggers a real opposite-order lock cycle (`Room 101 <-> Room 102`), catches **SQL Server Error 1205**, rolls back, logs to `AuditLog`, and recovers cleanly via bounded retry logic.
-- **Zero-CDN Offline Frontend**: Fast, responsive UI with live SQL-backed bar charts, search/status filters, guest/room editing, and booking detail modals.
-
----
-
-## Project Structure
-
-```text
-hotel-dbms-webapp/
-├── db.py                                   # SQL Server ODBC connection helper (pyodbc)
-├── main.py                                 # FastAPI REST API + Concurrency Lab endpoints
-├── requirements.txt                        # Python dependencies
-├── .gitignore
-├── README.md
-├── sql/
-│   ├── 01_schema_and_seed.sql              # Database, 8 tables (3NF), constraints, indexes, seed data
-│   ├── 02_views_triggers_procedures.sql    # Core Views, Triggers, and Stored Procedures
-│   ├── 03_audit_payments_deadlock_retry.sql# Enhanced AuditLog, sp_RecordPayment, Analytics Views, Retry logic
-│   └── 04_backup_restore.sql               # Full Backup, RESTORE VERIFYONLY, and Restore scripts
-├── static/
-│   ├── index.html                          # Web App UI
-│   ├── styles.css                          # Styling & offline charts
-│   └── app.js                              # API client, filters, modals, Concurrency Lab UI
-└── screenshots/                            # App & SSMS verification screenshots
-```
+### SQL Server Backup & Verification (SSMS)
+<p align="center">
+  <img src="screenshots/04_ssms_backup.png" alt="SQL Server Backup Verification" width="82%" />
+</p>
 
 ---
 
-## Entity-Relationship Diagram (ERD)
+## Database Design — Entity-Relationship Diagram (3NF)
+
+Actual **SQL Server Management Studio (SSMS)** Database Diagram for the 8 tables in `HotelDBMS`:
+
+<p align="center">
+  <img src="screenshots/05_erd_ssms.png" alt="SQL Server 3NF Database Diagram" width="92%" />
+</p>
+
+<details>
+<summary><strong>View Interactive Mermaid ERD (Columns, Keys & Constraints)</strong></summary>
 
 ```mermaid
 erDiagram
@@ -138,6 +137,19 @@ erDiagram
     }
 ```
 
+</details>
+
+---
+
+## Key Features
+- **3NF Relational Database (8 Tables)**: Clean separation of `RoomTypes`, `Rooms`, `Guests`, `Bookings`, `Payments`, `Services`, `BookingServices` (M:N bridge), and `AuditLog`.
+- **Database-Enforced Business Rules**: Double-booking prevention under `SERIALIZABLE` locks, DB-level payment validation against remaining balance (`sp_RecordPayment`), unique `national_id`, filtered unique `email` index, and foreign key protection for historical records.
+- **Automated Audit Trail**: Triggers automatically sync room status (`Available` / `Occupied`) and record lifecycle events (`BOOKING_CREATED`, `BOOKING_CHECKED_IN`, `BOOKING_CHECKED_OUT`, `BOOKING_CANCELLED`, `PAYMENT_RECORDED`, `GUEST_REGISTERED`, `DEADLOCK_DETECTED`).
+- **Live DBMS Concurrency Lab**: Runs two concurrent SQL Server connections directly from the UI:
+  - **Isolation Levels Demo**: Compares `READ UNCOMMITTED` (Dirty Read of a rolled-back `9999 EGP` update) vs. `READ COMMITTED` (blocks safely until `ROLLBACK`).
+  - **Deadlock Simulation & Auto-Retry**: Triggers an opposite-order lock cycle (`Room 101 <-> Room 102`), catches **SQL Server Error 1205**, rolls back, logs to `AuditLog`, and recovers cleanly via bounded retry logic.
+- **Zero-CDN Offline Frontend**: Responsive UI with live SQL-backed bar charts, search/status filters, guest/room editing, and booking detail modals.
+
 ---
 
 ## SQL Server Objects (6 Views · 3 Triggers · 6 Procedures)
@@ -162,30 +174,47 @@ erDiagram
 
 ---
 
-## Setup & Installation
+## Project Structure
 
-### Prerequisites
-- Microsoft SQL Server (2019/2022+) & SSMS
-- ODBC Driver 17 or 18 for SQL Server
-- Python 3.10+
+```text
+stayflow-hotel-dbms/
+├── db.py                                    # SQL Server ODBC connection helper (pyodbc)
+├── main.py                                  # FastAPI REST API + Concurrency Lab endpoints
+├── requirements.txt                         # Python dependencies
+├── .gitignore
+├── README.md
+├── sql/
+│   ├── 01_schema_and_seed.sql               # Database, 8 tables (3NF), constraints, indexes, seed data
+│   ├── 02_views_triggers_procedures.sql     # Core Views, Triggers, and Stored Procedures
+│   ├── 03_audit_payments_deadlock_retry.sql # Enhanced AuditLog, sp_RecordPayment, Analytics Views, Retry
+│   └── 04_backup_restore.sql                # Full Backup, RESTORE VERIFYONLY, and Restore scripts
+├── static/
+│   ├── index.html                           # Web App UI
+│   ├── styles.css                           # Styling & offline charts
+│   └── app.js                               # API client, filters, modals, Concurrency Lab UI
+└── screenshots/                             # App, ERD & SSMS verification screenshots
+```
 
-### Steps
-1. **Initialize SQL Server Database**: Run the scripts inside `sql/` in order using SSMS:
+---
+
+## Setup & Running Locally
+
+1. **Initialize SQL Server Database**: Run the scripts in `sql/` in order using SSMS:
    - `sql/01_schema_and_seed.sql`
    - `sql/02_views_triggers_procedures.sql`
    - `sql/03_audit_payments_deadlock_retry.sql`
-2. **Configure Server Name**: If your SQL Server instance is not `localhost`, update `SERVER` in `db.py` (or set `SQL_SERVER_HOST`).
+2. **Configure Server Name**: If your SQL Server instance differs from `localhost`, update `SERVER` in `db.py` (or set `SQL_SERVER_HOST`).
 3. **Install Dependencies & Run**:
    ```powershell
    pip install -r requirements.txt
    uvicorn main:app --reload
    ```
-4. Open `http://127.0.0.1:8000` (Swagger API docs available at `http://127.0.0.1:8000/docs`).
+4. Open `http://127.0.0.1:8000` (Swagger API docs at `http://127.0.0.1:8000/docs`).
 
 ---
 
 ## Backup & Restore
-Full scripts are provided in `sql/04_backup_restore.sql`:
+Scripts are included in `sql/04_backup_restore.sql`:
 ```sql
 BACKUP DATABASE HotelDBMS
 TO DISK = N'D:\HotelDBMS.bak'
@@ -199,6 +228,7 @@ GO
 ---
 
 ## Testing & Validation Report
+
 | # | Test Case | Expected Result | Actual Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Schema & seed deployment | 8 tables, constraints, and indexes created | Verified in SSMS (`No issues found`) | Pass |
